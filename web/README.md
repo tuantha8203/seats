@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# Seats — web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite frontend for Seats. See the [root README](../README.md) for what the app does and how to run
+the database and API.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev      # UI on :5173, /api is proxied to :3000
+npm run lint     # Oxlint, then ESLint (type-aware)
+npm run format   # format with Prettier (format:check only verifies)
+npm run build    # type-check, then build to dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`typescript` in `package.json` is an alias for TypeScript 6, because typescript-eslint does not support TypeScript 7.0
+yet. `tsc`, and so the build, comes from `typescript-7`. Once typescript-eslint supports TypeScript 7, go back to a
+single `typescript` dependency.
+
+## Structure
+
+```
+src/
+├── main.tsx       # mounts the app
+├── App.tsx        # nav bar and routes
+├── api/           # fetch wrapper, response types, one function per endpoint
+├── components/    # UI used by more than one page
+├── pages/         # one component per route
+├── styles/        # tokens, base, layout, components
+└── utils/
+```
+
+- A component used by a single page lives next to that page (see `pages/EventPage/`). Move it to `components/` once a
+  second page needs it.
+- Style with classes and design tokens. Inline `style` is only for values computed at runtime, like the seat meter width.
+- The visual language is documented in [`docs/DESIGN_SYSTEM.md`](../docs/DESIGN_SYSTEM.md). Update it when a token or
+  shared class changes.

@@ -1,8 +1,9 @@
 # Seats — Design system
 
-Source of truth for the visual language in `web/`. All tokens live in `web/src/index.css`
-as CSS custom properties; components are plain HTML/CSS classes (no UI framework) plus
-`@phosphor-icons/react` for icons. Update this doc whenever a token or shared class changes.
+Source of truth for the visual language in `web/`. All tokens live in
+`web/src/styles/tokens.css` as CSS custom properties; components are plain CSS classes (no UI
+framework), wrapped in small React components (`web/src/components/`) where they repeat, plus
+`lucide-react` for icons. Update this doc whenever a token or shared class changes.
 
 ---
 
@@ -23,7 +24,7 @@ ever hardcodes a hex value — always reference the variable.
 | `--color-text-faint` | `#94a3b8` | `#64748b` | placeholders, disabled hints |
 | `--color-primary` | `#2563eb` | `#60a5fa` | primary actions, links, brand mark |
 | `--color-primary-hover` / `-active` | `#1d4ed8` / `#1e40af` | `#93c5fd` / `#3b82f6` | button hover/active |
-| `--color-primary-soft` | `#eff6ff` | `#16233d` | ghost button hover, selection |
+| `--color-primary-soft` | `#eff6ff` | `#16233d` | text selection |
 | `--color-ring` | `#60a5fa` | `#60a5fa` | focus ring on inputs |
 | `--color-success` (+ `-bg`, `-border`) | `#15803d` / `#f0fdf4` / `#bbf7d0` | `#4ade80` / `#142a1c` / `#1f4a2d` | confirmed/open state |
 | `--color-warning` (+ `-bg`, `-border`) | `#b45309` / `#fffbeb` / `#fde68a` | `#fbbf24` / `#2e2510` / `#4d3c14` | waitlisted/full state |
@@ -63,8 +64,7 @@ color token has a dark counterpart, so no component needs its own dark-mode CSS.
 
 Motion: `--transition-fast` (150ms) for hover/focus state changes, `--transition-base`
 (200ms) for layout-ish changes like the seat meter width. Everything collapses to
-~0ms under `@media (prefers-reduced-motion: reduce)` (global rule at the top of
-`index.css`).
+~0ms under `@media (prefers-reduced-motion: reduce)` (global rule in `base.css`).
 
 ## 4. Layout
 
@@ -73,8 +73,8 @@ Motion: `--transition-fast` (150ms) for hover/focus state changes, `--transition
 - `main` is centered, `max-width: 760px`, responsive padding (`--space-6`/`--space-4`/`--space-8`).
   Add `.wide` (`max-width: 1200px`) on pages that need more horizontal room, like the
   events grid.
-- `.row` — space-between flex row, used for page headers and list-item top lines; add
-  `.wrap` if it needs to wrap on narrow screens.
+- `.row` — space-between flex row, used for page headers and card top lines. It wraps
+  at `≤480px`; add `.align-start` to top-align its items.
 - `.stack` — inline flex row with `--space-2` gap, used to pair an icon with text (dates,
   back-links, section headings).
 - `.list` — the events grid: `repeat(4, 1fr)` down to `repeat(2, 1fr)` at `≤1024px` and
@@ -87,7 +87,6 @@ Motion: `--transition-fast` (150ms) for hover/focus state changes, `--transition
 ```html
 <button>Primary</button>                     <!-- --color-primary -->
 <button class="secondary">Secondary</button> <!-- outline -->
-<button class="ghost">Ghost</button>          <!-- text-only, primary color -->
 <button class="danger">Destructive</button>
 ```
 `<a class="button">` renders a link as a primary button (used for nav-level CTAs like
@@ -95,11 +94,10 @@ Motion: `--transition-fast` (150ms) for hover/focus state changes, `--transition
 so an icon + label never needs manual spacing.
 
 ### Badges (status pills)
-```html
-<span class="badge success">...</span>  <!-- Open / Confirmed -->
-<span class="badge warning">...</span>  <!-- Full / Waitlisted -->
-<span class="badge neutral">...</span>  <!-- Past / Cancelled -->
-<span class="badge danger">...</span>   <!-- reserved for error-adjacent status -->
+```tsx
+<Badge variant="success">...</Badge>  // Open / Confirmed
+<Badge variant="warning">...</Badge>  // Full / Waitlisted
+<Badge variant="neutral">...</Badge>  // Past / Cancelled
 ```
 Never color-only: every badge pairs its color with a text label (and usually a small
 16px icon) so status isn't conveyed by hue alone.
@@ -114,15 +112,21 @@ is the success-tinted variant used for the post-signup confirmation.
 <div class="meter"><span style="width: 42%" /></div>
 <div class="meter full"><span /></div> <!-- turns warning-colored at capacity -->
 ```
-A 6px capacity bar on the event page; purely decorative (`role="presentation"`), the
+A 6px capacity bar on the event page; purely decorative (a plain `div` with no role), the
 real information is in the adjacent text ("X of Y seats left").
 
 ### Empty / loading / error states
 - `.empty-state` — dashed border, centered icon + message + CTA (no events yet).
-- `.skeleton .bar` — shimmering placeholder blocks while a page's data loads
+- `<Skeleton bars={n} />` (`.skeleton .bar`) — shimmering placeholder blocks while a page's data loads
   (`aria-busy="true" aria-live="polite"` on the wrapping container).
-- `.error` — inline danger-tinted banner, always icon (`WarningCircle`) + message, never
+- `<ErrorMessage>` (`.error`) — inline danger-tinted banner, always icon (`WarningCircle`) + message, never
   color alone.
+
+### Event date & back link
+- `<EventDate iso={...} />` (`.event-date`) — calendar icon + date in the viewer's time zone;
+  `large` for the event page header.
+- `<BackLink />` (`.back-link`) — link back to the events list; add `className="page-top"` when
+  it sits above the page title.
 
 ### Forms
 Every input has a real `<label htmlFor>` (never placeholder-only). Inputs share one
@@ -131,13 +135,13 @@ focus treatment: border turns `--color-primary`, `box-shadow: var(--shadow-ring)
 ### Confirm bar
 `.confirm-bar` — the inline "cancel your spot?" prompt (danger-tinted bar with the
 message and two actions). Actions stack to full width under 480px via the
-`@media (max-width: 480px)` rule at the bottom of `index.css`.
+`@media (max-width: 480px)` rule at the bottom of `components.css`.
 
 ## 6. Icons
 
-`@phosphor-icons/react`, regular weight by default, `fill`/`duotone` weight only for
-emphasis (brand mark, success checkmark). Import from the package root
-(`import { Calendar } from '@phosphor-icons/react'`) — it's tree-shaken by Vite/Rollup,
+`lucide-react`, outline icons with the default stroke width; `strokeWidth={2.5}` only for the
+plus icon in primary buttons. Import from the package root
+(`import { Calendar } from 'lucide-react'`) — it's tree-shaken by Vite/Rollup,
 so there's no per-icon subpath to remember.
 
 Rules:
@@ -165,7 +169,11 @@ overflowing, and nothing requires horizontal scrolling.
 
 | File | Purpose |
 |---|---|
-| `web/src/index.css` | all tokens + shared component classes (this doc mirrors it) |
+| `web/src/styles/tokens.css` | all design tokens, light and dark |
+| `web/src/styles/base.css` | reset, base elements, reduced motion |
+| `web/src/styles/layout.css` | nav, `main`, rows, stacks, events grid |
+| `web/src/styles/components.css` | component classes (this doc mirrors it) |
+| `web/src/components/*.tsx` | React components used by more than one page |
 | `web/index.html` | Google Fonts `<link>`, `theme-color`, `color-scheme` meta |
-| `web/src/main.tsx` | nav bar / brand mark |
-| `web/src/pages/*.tsx` | page-level composition of the classes above |
+| `web/src/App.tsx` | nav bar / brand mark, routes |
+| `web/src/pages/` | page-level composition of the classes above |

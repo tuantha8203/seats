@@ -1,7 +1,9 @@
-import { ArrowLeft, UsersThree, WarningCircle } from '@phosphor-icons/react'
-import { useState, type FormEvent } from 'react'
+import { UsersRound } from 'lucide-react'
+import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../api'
+import { BackLink } from '../components/BackLink'
+import { ErrorMessage } from '../components/ErrorMessage'
 
 export function CreateEvent() {
   const navigate = useNavigate()
@@ -11,7 +13,7 @@ export function CreateEvent() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  async function onSubmit(e: FormEvent) {
+  async function onSubmit(e: SubmitEvent) {
     e.preventDefault()
     setError(null)
     setSubmitting(true)
@@ -22,7 +24,7 @@ export function CreateEvent() {
         startsAt: startsAt ? new Date(startsAt).toISOString() : '',
         capacity: Number(capacity),
       })
-      navigate(`/events/${id}`)
+      await navigate(`/events/${id}`)
     } catch (err) {
       setError((err as Error).message)
       setSubmitting(false)
@@ -31,19 +33,21 @@ export function CreateEvent() {
 
   return (
     <main>
-      <Link to="/" className="stack muted" style={{ fontSize: '0.9rem', marginBottom: 'var(--space-4)' }}>
-        <ArrowLeft size={16} aria-hidden="true" />
-        Back to events
-      </Link>
-      <h1 style={{ marginBottom: 'var(--space-5)' }}>
+      <BackLink className="page-top" />
+      <h1 className="form-title">
         <span className="stack">
-          <UsersThree size={26} weight="duotone" aria-hidden="true" style={{ color: 'var(--color-primary)' }} />
+          <UsersRound size={26} aria-hidden="true" />
           Create event
         </span>
       </h1>
       <form onSubmit={onSubmit} className="card">
         <label htmlFor="title">Title</label>
-        <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <input
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
 
         <label htmlFor="startsAt">Date and time</label>
         <input
@@ -66,14 +70,9 @@ export function CreateEvent() {
           required
         />
 
-        {error && (
-          <p className="error">
-            <WarningCircle size={18} weight="fill" aria-hidden="true" />
-            {error}
-          </p>
-        )}
+        {error && <ErrorMessage>{error}</ErrorMessage>}
 
-        <div className="row" style={{ marginTop: 'var(--space-2)', marginBottom: 0 }}>
+        <div className="row form-actions">
           <Link to="/" className="muted">
             Cancel
           </Link>

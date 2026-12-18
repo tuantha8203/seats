@@ -1,8 +1,11 @@
-import { CalendarBlank, Plus, UsersThree, WarningCircle } from '@phosphor-icons/react'
+import { Calendar, Plus, UsersRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type EventSummary } from '../api'
-import { formatDateTime } from '../format'
+import { Badge } from '../components/Badge'
+import { ErrorMessage } from '../components/ErrorMessage'
+import { EventDate } from '../components/EventDate'
+import { Skeleton } from '../components/Skeleton'
 
 export function EventsList() {
   const [events, setEvents] = useState<EventSummary[] | null>(null)
@@ -17,33 +20,21 @@ export function EventsList() {
       <header className="row">
         <h1>Upcoming events</h1>
         <Link className="button" to="/events/new">
-          <Plus size={18} weight="bold" aria-hidden="true" />
+          <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
           Create event
         </Link>
       </header>
 
-      {error && (
-        <p className="error">
-          <WarningCircle size={18} weight="fill" aria-hidden="true" />
-          {error}
-        </p>
-      )}
+      {error && <ErrorMessage>{error}</ErrorMessage>}
 
-      {!events && !error && (
-        <div className="skeleton list" aria-busy="true" aria-live="polite">
-          <span className="bar" />
-          <span className="bar" />
-          <span className="bar" />
-          <span className="bar" />
-        </div>
-      )}
+      {!events && !error && <Skeleton bars={4} className="list" />}
 
       {events?.length === 0 && (
         <div className="empty-state">
-          <CalendarBlank size={32} aria-hidden="true" />
+          <Calendar size={32} aria-hidden="true" />
           <p>No upcoming events yet.</p>
           <Link className="button" to="/events/new">
-            <Plus size={18} weight="bold" aria-hidden="true" />
+            <Plus size={18} strokeWidth={2.5} aria-hidden="true" />
             Create the first one
           </Link>
         </div>
@@ -55,13 +46,10 @@ export function EventsList() {
             <Link to={`/events/${e.id}`} className="card">
               <SeatsBadge seatsLeft={e.seatsLeft} capacity={e.capacity} />
               <strong className="event-title">{e.title}</strong>
-              <div className="stack muted" style={{ fontSize: '0.9rem' }}>
-                <CalendarBlank size={16} aria-hidden="true" />
-                {formatDateTime(e.startsAt)}
-              </div>
+              <EventDate iso={e.startsAt} />
               {e.waitlistCount > 0 && (
-                <div className="stack muted" style={{ marginTop: 'var(--space-2)', fontSize: '0.875rem' }}>
-                  <UsersThree size={16} aria-hidden="true" />
+                <div className="waitlist-count stack muted">
+                  <UsersRound size={16} aria-hidden="true" />
                   {e.waitlistCount} on waitlist
                 </div>
               )}
@@ -73,13 +61,16 @@ export function EventsList() {
   )
 }
 
-function SeatsBadge({ seatsLeft, capacity }: { seatsLeft: number; capacity: number }) {
+function SeatsBadge({
+  seatsLeft,
+  capacity,
+}: Readonly<{ seatsLeft: number; capacity: number }>) {
   if (seatsLeft <= 0) {
-    return <span className="badge warning">Full</span>
+    return <Badge variant="warning">Full</Badge>
   }
   return (
-    <span className="badge success">
+    <Badge variant="success">
       {seatsLeft} of {capacity} left
-    </span>
+    </Badge>
   )
 }
