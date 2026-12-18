@@ -2,6 +2,7 @@ import express from 'express'
 import path from 'node:path'
 import type pg from 'pg'
 import { errorHandler, notFoundApi } from './errors.js'
+import { apiRoutes } from './routes.js'
 
 export function createApp(pool: pg.Pool, opts: { webDist?: string } = {}) {
   const app = express()
@@ -22,6 +23,7 @@ export function createApp(pool: pg.Pool, opts: { webDist?: string } = {}) {
     await pool.query('SELECT 1')
     res.json({ ok: true })
   })
+  api.use(apiRoutes(pool))
   api.use(notFoundApi)
   app.use('/api', api)
 

@@ -1,4 +1,5 @@
 import pg from 'pg'
+import { migrate } from '../src/migrate.js'
 
 const url = process.env.TEST_DATABASE_URL
 if (!url || !url.includes('_test')) {
@@ -16,4 +17,9 @@ export async function resetDb(): Promise<void> {
   if (rows.length === 0) return
   const tables = rows.map((r) => `"${r.tablename}"`).join(', ')
   await testPool.query(`TRUNCATE ${tables} RESTART IDENTITY CASCADE`)
+}
+
+/** Make sure the schema exists (idempotent). Call in beforeAll. */
+export async function migrateTestDb(): Promise<void> {
+  await migrate(testPool)
 }
