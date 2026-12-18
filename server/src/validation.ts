@@ -25,3 +25,9 @@ export function parseId(raw: string): number {
   if (!/^[1-9]\d{0,15}$/.test(raw)) throw new AppError(404, 'NOT_FOUND', 'Not found')
   return Number(raw)
 }
+
+export const signupSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required'),
+  email: z.string().trim().pipe(z.email('Email is not valid')),
+})
+export type SignupInput = z.infer<typeof signupSchema>
