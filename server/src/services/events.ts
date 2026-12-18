@@ -41,3 +41,32 @@ export async function getEvent(pool: pg.Pool, id: number) {
     waitlist,
   }
 }
+
+/** Upcoming events, soonest first, with live seat and waitlist counts (C3). */
+export async function listUpcomingEvents(pool: pg.Pool) {
+  const { rows } = await pool.query<{
+    id: string
+    title: string
+    starts_at: Date
+    capacity: number
+    confirmed: number
+    waitlisted: number
+  }>(
+    `SELECT e.id, e.title, e.starts_at, e.capacity,
+            count(*) FILTER (WHERE s.status = 'confirmed')::int  AS confirmed,
+            count(*) FILTER (WHERE s.status = 'waitlisted')::int AS waitlisted
+     FROM events e
+     LEFT JOIN signups s ON s.event_id = e.id
+     WHERE e.starts_at > now()
+     GROUP BY e.id
+     ORDER BY e.starts_at, e.id`,
+  )
+  return rows.map((r) => ({
+    id: Number(r.id),
+    title: r.title,
+    startsAt: r.starts_at.toISOString(),
+    capacity: r.capacity,
+    seatsLeft: Math.max(0, r.capacity - r.confirmed),
+    waitlistCount: r.waitlisted,
+  }))
+}
