@@ -5,6 +5,7 @@ import './index.css'
 import { CreateEvent } from './pages/CreateEvent'
 import { EventPage } from './pages/EventPage'
 import { EventsList } from './pages/EventsList'
+import { MySignup } from './pages/MySignup'
 import { NotFound } from './pages/NotFound'
 
 createRoot(document.getElementById('root')!).render(
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<EventsList />} />
         <Route path="/events/new" element={<CreateEvent />} />
         <Route path="/events/:id" element={<EventPage />} />
+        <Route path="/my-signup" element={<MySignup />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

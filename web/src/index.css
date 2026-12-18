@@ -25,3 +25,4 @@ input { font: inherit; padding: 8px; border: 1px solid #d0d7de; border-radius: 6
 h2 { font-size: 1.1rem; margin: 0 0 8px; }
 ol { margin: 0; padding-left: 20px; }
 .notice { border-color: #1f883d; background: #f0fff4; }
+button.danger { background: #cf222e; }
