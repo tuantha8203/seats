@@ -2,7 +2,13 @@ import { Router } from 'express'
 import type pg from 'pg'
 import { createEvent, getEvent, listUpcomingEvents } from './services/events.js'
 import { getMySignup, cancel, signUp } from './services/signups.js'
-import { createEventSchema, parse, parseId, signupSchema, tokenSchema } from './validation.js'
+import {
+  createEventSchema,
+  parse,
+  parseId,
+  signupSchema,
+  tokenSchema,
+} from './validation.js'
 
 export function apiRoutes(pool: pg.Pool): Router {
   const r = Router()

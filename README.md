@@ -115,7 +115,7 @@ The tests are API-level (Supertest) against a real Postgres database, because th
 | Past events reject signup and cancel; wrong token → 404, nothing changes | Rules at the edges |
 | Validation, 404s, no email in any public response, only the token hash stored | Input handling and privacy |
 
-52 tests in total. There are no automated UI tests: each frontend step was checked by hand in the browser.
+57 tests in total. There are no automated UI tests: each frontend step was checked by hand in the browser.
 
 ## Not done, and what I would do next
 

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { migrate } from '../src/migrate.js'
-import { testPool } from './helpers.js'
+import { migrate } from '../../src/db/migrate.js'
+import { testPool } from '../helpers.js'
 
 describe('migrate', () => {
   beforeAll(async () => {
@@ -37,9 +37,13 @@ describe('migrate', () => {
         [id, status, hash],
       )
     await insert('confirmed', 'h1')
-    await expect(insert('waitlisted', 'h2')).rejects.toMatchObject({ code: '23505' })
+    await expect(insert('waitlisted', 'h2')).rejects.toMatchObject({
+      code: '23505',
+    })
     // a cancelled row does not block a new signup
-    await testPool.query(`UPDATE signups SET status = 'cancelled' WHERE token_hash = 'h1'`)
+    await testPool.query(
+      `UPDATE signups SET status = 'cancelled' WHERE token_hash = 'h1'`,
+    )
     await expect(insert('confirmed', 'h3')).resolves.toBeTruthy()
   })
 })

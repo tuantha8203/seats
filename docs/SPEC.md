@@ -143,16 +143,23 @@ Data is fetched on page load and after each action (E3).
 
 ```
 server/src/
-├── index.ts            # read env, run migrations + seed, start listening
+├── index.ts            # load config, run migrations + seed, start listening
 ├── app.ts              # createApp(pool): express app (used by tests with Supertest)
-├── db.ts               # pool + withTransaction(fn) helper
-├── migrate.ts          # migration runner
-├── seed.ts             # seed data (only when events table is empty)
-├── errors.ts           # AppError(code, status) + error middleware
+├── config.ts           # reads and checks environment variables
+├── routes.ts
 ├── validation.ts       # zod schemas
-├── services/events.ts
-├── services/signups.ts
-└── routes.ts
+├── errors.ts           # AppError(code, status)
+├── middleware/
+│   ├── errorHandler.ts    # JSON error responses + API 404
+│   └── securityHeaders.ts
+├── db/
+│   ├── transaction.ts  # withTransaction(fn) helper
+│   ├── migrate.ts      # migration runner
+│   └── seed.ts         # seed data (only when events table is empty)
+├── services/
+│   ├── events.ts
+│   └── signups.ts
+└── utils/token.ts      # createToken + hashToken
 ```
 
 ---

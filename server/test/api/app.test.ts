@@ -1,9 +1,6 @@
 import request from 'supertest'
 import { afterAll, describe, expect, it } from 'vitest'
-import { createApp } from '../src/app.js'
-import { testPool } from './helpers.js'
-
-const app = createApp(testPool)
+import { app, testPool } from '../helpers.js'
 
 describe('app skeleton', () => {
   afterAll(() => testPool.end())
@@ -17,7 +14,9 @@ describe('app skeleton', () => {
   it('unknown API route returns a JSON 404', async () => {
     const res = await request(app).get('/api/nope')
     expect(res.status).toBe(404)
-    expect(res.body).toEqual({ error: { code: 'NOT_FOUND', message: 'Not found' } })
+    expect(res.body).toEqual({
+      error: { code: 'NOT_FOUND', message: 'Not found' },
+    })
   })
 
   it('malformed JSON returns 400 INVALID_JSON', async () => {

@@ -1,21 +1,15 @@
 import express from 'express'
 import path from 'node:path'
 import type pg from 'pg'
-import { errorHandler, notFoundApi } from './errors.js'
+import { errorHandler, notFoundApi } from './middleware/errorHandler.js'
+import { securityHeaders } from './middleware/securityHeaders.js'
 import { apiRoutes } from './routes.js'
 
 export function createApp(pool: pg.Pool, opts: { webDist?: string } = {}) {
   const app = express()
   app.disable('x-powered-by')
 
-  app.use((_req, res, next) => {
-    res.set({
-      'Referrer-Policy': 'no-referrer', // keep tokens out of Referer headers
-      'Content-Security-Policy': "default-src 'self'",
-      'X-Content-Type-Options': 'nosniff',
-    })
-    next()
-  })
+  app.use(securityHeaders)
   app.use(express.json())
 
   const api = express.Router()
@@ -31,7 +25,9 @@ export function createApp(pool: pg.Pool, opts: { webDist?: string } = {}) {
   if (opts.webDist) {
     const webDist = path.resolve(opts.webDist)
     app.use(express.static(webDist))
-    app.get('/{*splat}', (_req, res) => res.sendFile(path.join(webDist, 'index.html')))
+    app.get('/{*splat}', (_req, res) =>
+      res.sendFile(path.join(webDist, 'index.html')),
+    )
   }
 
   app.use(errorHandler)

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { resetDb, testPool } from './helpers.js'
+import { resetDb, testPool } from '../helpers.js'
 
 describe('test database', () => {
   beforeEach(resetDb)

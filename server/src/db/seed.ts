@@ -1,27 +1,43 @@
-import { randomBytes } from 'node:crypto'
 import type pg from 'pg'
-import { withTransaction } from './db.js'
-import { hashToken } from './services/signups.js'
+import type { ActiveSignupStatus } from '../services/signups.js'
+import { createToken, hashToken } from '../utils/token.js'
+import { withTransaction } from './transaction.js'
 
-type Status = 'confirmed' | 'waitlisted'
-const DEMO: { title: string; inDays: number; capacity: number; people: [string, Status][] }[] = [
+const DEMO: {
+  title: string
+  inDays: number
+  capacity: number
+  people: [string, ActiveSignupStatus][]
+}[] = [
   {
     title: 'Go meetup',
     inDays: 7,
     capacity: 10,
-    people: [['An', 'confirmed'], ['Binh', 'confirmed'], ['Chi', 'confirmed']],
+    people: [
+      ['An', 'confirmed'],
+      ['Binh', 'confirmed'],
+      ['Chi', 'confirmed'],
+    ],
   },
   {
     title: 'React workshop',
     inDays: 3,
     capacity: 2,
-    people: [['Dung', 'confirmed'], ['Giang', 'confirmed'], ['Hoa', 'waitlisted'], ['Khoa', 'waitlisted']],
+    people: [
+      ['Dung', 'confirmed'],
+      ['Giang', 'confirmed'],
+      ['Hoa', 'waitlisted'],
+      ['Khoa', 'waitlisted'],
+    ],
   },
   {
     title: 'Year-end party',
     inDays: -1,
     capacity: 5,
-    people: [['Lan', 'confirmed'], ['Minh', 'confirmed']],
+    people: [
+      ['Lan', 'confirmed'],
+      ['Minh', 'confirmed'],
+    ],
   },
 ]
 
@@ -30,7 +46,9 @@ export async function seed(pool: pg.Pool): Promise<boolean> {
   return withTransaction(pool, async (client) => {
     // Lock so two instances starting together can't both seed
     await client.query('LOCK TABLE events IN EXCLUSIVE MODE')
-    const { rows } = await client.query<{ n: number }>('SELECT count(*)::int AS n FROM events')
+    const { rows } = await client.query<{ n: number }>(
+      'SELECT count(*)::int AS n FROM events',
+    )
     if (rows[0].n > 0) return false
 
     for (const ev of DEMO) {
@@ -46,7 +64,7 @@ export async function seed(pool: pg.Pool): Promise<boolean> {
         await client.query(
           `INSERT INTO signups (event_id, name, email, email_normalized, status, token_hash)
            VALUES ($1, $2, $3, $3, $4, $5)`,
-          [eventId, name, email, status, hashToken(randomBytes(32).toString('base64url'))],
+          [eventId, name, email, status, hashToken(createToken())],
         )
       }
     }

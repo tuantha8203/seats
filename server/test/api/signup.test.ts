@@ -1,18 +1,14 @@
 import { createHash } from 'node:crypto'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { createApp } from '../src/app.js'
-import { migrateTestDb, resetDb, testPool } from './helpers.js'
-
-const app = createApp(testPool)
-const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString()
-
-async function createEvent(capacity: number): Promise<number> {
-  const res = await request(app).post('/api/events').send({ title: 'E', startsAt: inDays(5), capacity })
-  return res.body.id
-}
-const signUp = (eventId: number, name: string, email: string) =>
-  request(app).post(`/api/events/${eventId}/signups`).send({ name, email })
+import {
+  app,
+  createEvent,
+  signUp,
+  migrateTestDb,
+  resetDb,
+  testPool,
+} from '../helpers.js'
 
 describe('POST /api/events/:id/signups', () => {
   beforeAll(migrateTestDb)
@@ -89,8 +85,13 @@ describe('POST /api/events/:id/signups', () => {
   it('stores only a SHA-256 hash of the token', async () => {
     const id = await createEvent(1)
     const { body } = await signUp(id, 'An', 'an@x.com')
-    const { rows } = await testPool.query('SELECT token_hash FROM signups WHERE id = $1', [body.signupId])
+    const { rows } = await testPool.query(
+      'SELECT token_hash FROM signups WHERE id = $1',
+      [body.signupId],
+    )
     expect(rows[0].token_hash).not.toBe(body.token)
-    expect(rows[0].token_hash).toBe(createHash('sha256').update(body.token).digest('hex'))
+    expect(rows[0].token_hash).toBe(
+      createHash('sha256').update(body.token).digest('hex'),
+    )
   })
 })
