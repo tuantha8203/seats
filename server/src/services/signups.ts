@@ -56,3 +56,36 @@ export async function waitlistPosition(db: pg.Pool | pg.PoolClient, eventId: num
   )
   return rows[0].position
 }
+
+/** The attendee's own view of their signup, found by its secret token (E2). */
+export async function getMySignup(pool: pg.Pool, token: string) {
+  const { rows } = await pool.query<{
+    id: string
+    name: string
+    status: 'confirmed' | 'waitlisted' | 'cancelled'
+    event_id: string
+    title: string
+    starts_at: Date
+  }>(
+    `SELECT s.id, s.name, s.status, e.id AS event_id, e.title, e.starts_at
+     FROM signups s JOIN events e ON e.id = s.event_id
+     WHERE s.token_hash = $1`,
+    [hashToken(token)],
+  )
+  if (rows.length === 0) throw new AppError(404, 'NOT_FOUND', 'Signup not found')
+  const s = rows[0]
+  const signupId = Number(s.id)
+  const eventId = Number(s.event_id)
+  return {
+    signupId,
+    name: s.name,
+    status: s.status,
+    position: s.status === 'waitlisted' ? await waitlistPosition(pool, eventId, signupId) : null,
+    event: {
+      id: eventId,
+      title: s.title,
+      startsAt: s.starts_at.toISOString(),
+      isPast: s.starts_at.getTime() <= Date.now(),
+    },
+  }
+}

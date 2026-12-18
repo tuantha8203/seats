@@ -31,3 +31,5 @@ export const signupSchema = z.object({
   email: z.string().trim().pipe(z.email('Email is not valid')),
 })
 export type SignupInput = z.infer<typeof signupSchema>
+
+export const tokenSchema = z.object({ token: z.string().min(1, 'token is required') })
