@@ -28,7 +28,21 @@ The seed creates three events relative to the current time, so every state is vi
 | Go meetup | 7 of 10 seats left |
 | Year-end party | Already started (only reachable at `/events/3`), signup and cancel are closed |
 
-A quick walkthrough: create an event with capacity 1, sign up person A (confirmed) and person B (waitlist #1), open A's private link in another browser and cancel, then open B's link: B is now confirmed.
+## Try it in the browser
+
+With the app running, these steps go through the main flow at http://localhost:3000:
+
+| # | Do this | You should see |
+|---|---|---|
+| 1 | Create an event with a future date and **capacity 1** | The event page, marked "Open", with 1 of 1 seats left |
+| 2 | Sign up person A, then copy A's private link | "You're confirmed!", and the event is now "Full" |
+| 3 | Click "Sign up someone else" and enter A's email again | "This email is already signed up for this event." |
+| 4 | Sign up person B with a different email, then copy B's private link | "You're on the waitlist, position 1" |
+| 5 | Open A's link, click "Cancel my spot", then "Yes, cancel" | A's signup is "Cancelled" |
+| 6 | Open B's link (reload it if it was already open) | B is now "Confirmed" |
+| 7 | Open the seeded past event, `/events/3` on a fresh database | "Past event", with no signup form |
+
+Each private link is shown only once, so copy it before moving on.
 
 ## Run the tests
 
