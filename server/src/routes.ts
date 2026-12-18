@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import type pg from 'pg'
 import { createEvent, getEvent, listUpcomingEvents } from './services/events.js'
-import { getMySignup, signUp } from './services/signups.js'
+import { getMySignup, cancel, signUp } from './services/signups.js'
 import { createEventSchema, parse, parseId, signupSchema, tokenSchema } from './validation.js'
 
 export function apiRoutes(pool: pg.Pool): Router {
@@ -29,6 +29,11 @@ export function apiRoutes(pool: pg.Pool): Router {
   r.post('/signups/lookup', async (req, res) => {
     const { token } = parse(tokenSchema, req.body)
     res.json(await getMySignup(pool, token))
+  })
+
+  r.post('/signups/cancel', async (req, res) => {
+    const { token } = parse(tokenSchema, req.body)
+    res.json(await cancel(pool, token))
   })
 
   return r

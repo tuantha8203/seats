@@ -89,3 +89,52 @@ export async function getMySignup(pool: pg.Pool, token: string) {
     },
   }
 }
+
+/**
+ * Cancel a signup by its secret token. If a confirmed attendee cancels, the first
+ * waitlisted person is promoted in the same transaction (D2) and an outbox row is
+ * written for the future notification worker (E1).
+ */
+export async function cancel(pool: pg.Pool, token: string) {
+  const tokenHash = hashToken(token)
+  return withTransaction(pool, async (client) => {
+    const found = await client.query<{ id: string; event_id: string }>(
+      'SELECT id, event_id FROM signups WHERE token_hash = $1',
+      [tokenHash],
+    )
+    if (found.rowCount === 0) throw new AppError(404, 'NOT_FOUND', 'Signup not found')
+    const signupId = Number(found.rows[0].id)
+    const eventId = Number(found.rows[0].event_id)
+
+    // Same lock order as signUp: event row first, then signups (avoids deadlocks)
+    const ev = await client.query<{ started: boolean }>(
+      'SELECT starts_at <= now() AS started FROM events WHERE id = $1 FOR UPDATE',
+      [eventId],
+    )
+    // Re-read under the lock: a concurrent cancel may have just changed it
+    const s = await client.query<{ status: string }>('SELECT status FROM signups WHERE id = $1', [signupId])
+    const status = s.rows[0].status
+    if (status === 'cancelled') throw new AppError(409, 'ALREADY_CANCELLED', 'This signup is already cancelled')
+    if (ev.rows[0].started) throw new AppError(409, 'EVENT_STARTED', 'This event has already started')
+
+    await client.query(`UPDATE signups SET status = 'cancelled', cancelled_at = now() WHERE id = $1`, [signupId])
+
+    // Only a freed seat promotes someone; leaving the waitlist does not (B3)
+    let promoted = false
+    if (status === 'confirmed') {
+      const next = await client.query<{ id: string }>(
+        `SELECT id FROM signups WHERE event_id = $1 AND status = 'waitlisted' ORDER BY id LIMIT 1`,
+        [eventId],
+      )
+      if (next.rowCount) {
+        const nextId = Number(next.rows[0].id)
+        await client.query(`UPDATE signups SET status = 'confirmed', promoted_at = now() WHERE id = $1`, [nextId])
+        await client.query(`INSERT INTO outbox (type, payload) VALUES ('signup.promoted', $1)`, [
+          { signupId: nextId, eventId },
+        ])
+        promoted = true
+      }
+    }
+    return { status: 'cancelled' as const, promoted }
+  })
+}
