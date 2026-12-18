@@ -32,6 +32,9 @@ export type EventSummary = {
   waitlistCount: number
 }
 
+export type NewEvent = { title: string; startsAt: string; capacity: number }
+
 export const api = {
   listEvents: () => request<EventSummary[]>('/events'),
+  createEvent: (body: NewEvent) => request<{ id: number }>('/events', { method: 'POST', body }),
 }
