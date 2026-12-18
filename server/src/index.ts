@@ -1,8 +1,11 @@
 import express from "express";
 import path from "node:path";
 import pg from "pg";
+import { migrate } from "./migrate.js";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const applied = await migrate(pool);
+if (applied.length) console.log(`Applied migrations: ${applied.join(", ")}`);
 const app = express();
 app.use(express.json());
 
