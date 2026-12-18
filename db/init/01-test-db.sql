@@ -1,0 +1,1 @@
+CREATE DATABASE seats_test;
