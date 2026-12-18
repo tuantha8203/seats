@@ -22,3 +22,6 @@ button.secondary { background: #eaeef2; color: #1f2328; }
 button:disabled { opacity: 0.6; cursor: default; }
 label { display: grid; gap: 4px; margin-bottom: 12px; }
 input { font: inherit; padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+ol { margin: 0; padding-left: 20px; }
+.notice { border-color: #1f883d; background: #f0fff4; }

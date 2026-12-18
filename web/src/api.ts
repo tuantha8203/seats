@@ -34,7 +34,28 @@ export type EventSummary = {
 
 export type NewEvent = { title: string; startsAt: string; capacity: number }
 
+export type EventDetail = {
+  id: number
+  title: string
+  startsAt: string
+  capacity: number
+  seatsLeft: number
+  isPast: boolean
+  attendees: { name: string }[]
+  waitlist: { name: string; position: number }[]
+}
+
+export type SignupResult = {
+  signupId: number
+  status: 'confirmed' | 'waitlisted'
+  position: number | null
+  token: string
+}
+
 export const api = {
   listEvents: () => request<EventSummary[]>('/events'),
   createEvent: (body: NewEvent) => request<{ id: number }>('/events', { method: 'POST', body }),
+  getEvent: (id: string) => request<EventDetail>(`/events/${encodeURIComponent(id)}`),
+  signUp: (eventId: number, body: { name: string; email: string }) =>
+    request<SignupResult>(`/events/${eventId}/signups`, { method: 'POST', body }),
 }
