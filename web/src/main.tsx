@@ -1,3 +1,4 @@
+import { Armchair } from '@phosphor-icons/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
@@ -12,7 +13,12 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <nav className="top">
-        <Link to="/">Seats</Link>
+        <div className="top-inner">
+          <Link to="/" className="brand">
+            <Armchair size={22} weight="fill" aria-hidden="true" />
+            Seats
+          </Link>
+        </div>
       </nav>
       <Routes>
         <Route path="/" element={<EventsList />} />

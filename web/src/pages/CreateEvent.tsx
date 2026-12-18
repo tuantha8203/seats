@@ -1,3 +1,4 @@
+import { ArrowLeft, UsersThree, WarningCircle } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { api } from '../api'
@@ -30,31 +31,52 @@ export function CreateEvent() {
 
   return (
     <main>
-      <h1>Create event</h1>
-      <form onSubmit={onSubmit} className="card" style={{ marginTop: 16 }}>
-        <label>
-          Title
-          <input value={title} onChange={(e) => setTitle(e.target.value)} required />
-        </label>
-        <label>
-          Date and time
-          <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required />
-        </label>
-        <label>
-          Capacity
-          <input
-            type="number"
-            min={1}
-            max={1000000}
-            step={1}
-            value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
-            required
-          />
-        </label>
-        {error && <p className="error">{error}</p>}
-        <div className="row">
-          <Link to="/">Cancel</Link>
+      <Link to="/" className="stack muted" style={{ fontSize: '0.9rem', marginBottom: 'var(--space-4)' }}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to events
+      </Link>
+      <h1 style={{ marginBottom: 'var(--space-5)' }}>
+        <span className="stack">
+          <UsersThree size={26} weight="duotone" aria-hidden="true" style={{ color: 'var(--color-primary)' }} />
+          Create event
+        </span>
+      </h1>
+      <form onSubmit={onSubmit} className="card">
+        <label htmlFor="title">Title</label>
+        <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+
+        <label htmlFor="startsAt">Date and time</label>
+        <input
+          id="startsAt"
+          type="datetime-local"
+          value={startsAt}
+          onChange={(e) => setStartsAt(e.target.value)}
+          required
+        />
+
+        <label htmlFor="capacity">Capacity</label>
+        <input
+          id="capacity"
+          type="number"
+          min={1}
+          max={1000000}
+          step={1}
+          value={capacity}
+          onChange={(e) => setCapacity(e.target.value)}
+          required
+        />
+
+        {error && (
+          <p className="error">
+            <WarningCircle size={18} weight="fill" aria-hidden="true" />
+            {error}
+          </p>
+        )}
+
+        <div className="row" style={{ marginTop: 'var(--space-2)', marginBottom: 0 }}>
+          <Link to="/" className="muted">
+            Cancel
+          </Link>
           <button type="submit" disabled={submitting}>
             {submitting ? 'Creating…' : 'Create event'}
           </button>
